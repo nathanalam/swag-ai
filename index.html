@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swag AI - AI-Powered Printful Designs</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Google Fonts: Inter (for body) and Pacifico (for the logo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles to match the mockup -->
+    <style>
+        /* Apply the Inter font as the default */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Apply the 'Pacifico' font for the logo, as seen in the image */
+        .logo-font {
+            font-family: 'Pacifico', cursive;
+        }
+        
+        /* Custom class for the "Generate Designs" button */
+        .btn-generate {
+            background-color: #1a1a1a; /* Dark black from image */
+            color: white;
+            border-radius: 0.5rem; /* 8px */
+            padding: 0.625rem 1.25rem; /* 10px 20px */
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+        }
+        .btn-generate:hover {
+            background-color: #333;
+        }
+        
+        /* Custom class for the "View on Printful" button */
+        .btn-printful {
+            background-color: #4A90E2; /* Blue from image */
+            color: white;
+            border-radius: 0.5rem; /* 8px */
+            padding: 0.5rem 1rem; /* 8px 16px */
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-printful:hover {
+            background-color: #357ABD;
+        }
+
+        /* Simple fade-in animation for new items */
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 min-h-screen">
+
+    <!-- Main container -->
+    <div class="container mx-auto max-w-7xl px-4 py-8 md:py-16">
+
+        <!-- 1. Header Logo -->
+        <header class="text-center mb-12">
+            <h1 class="text-6xl md:text-7xl font-bold logo-font">Swag AI</h1>
+        </header>
+
+        <!-- 2. Input Section -->
+        <section class="max-w-3xl mx-auto mb-16">
+            <!-- Form for text prompt -->
+            <form id="prompt-form" class="flex flex-col sm:flex-row gap-4 items-center">
+                <input 
+                    type="text" 
+                    id="prompt-input" 
+                    placeholder="Type your product idea here..." 
+                    class="flex-grow w-full px-5 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                >
+                <button type="submit" class="btn-generate w-full sm:w-auto">Generate Designs</button>
+            </form>
+            
+            <!-- Message area for loading/success/error -->
+            <div id="message-area" class="text-center mt-4 text-gray-600 h-5"></div>
+        </section>
+
+        <!-- 3. Main Content Area (2-column layout on large screens) -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+            <!-- 3a. Left Column: Generated Designs -->
+            <div class="lg:col-span-2">
+                <h2 class="text-3xl font-semibold mb-6">Generated Designs</h2>
+                
+                <!-- Product Grid: This will be populated by JavaScript -->
+                <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Products will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <!-- 3b. Right Column: Printful Links -->
+            <aside class="lg:col-span-1">
+                <!-- Sticky container to keep links visible on scroll (desktop) -->
+                <div class="sticky top-8">
+                    <h2 class="text-3xl font-semibold mb-6">Printful Storefront Links</h2>
+                    
+                    <!-- Storefront Links: This will be populated by JavaScript -->
+                    <div id="storefront-links" class="space-y-5">
+                        <!-- Links will be dynamically inserted here -->
+                    </div>
+
+                    <!-- 4. Footer (as seen in the mockup) -->
+                    <footer class="mt-12 pt-8 border-t border-gray-200">
+                        <div class="flex items-center justify-start gap-2 text-gray-500">
+                            <span>Powered by</span>
+                            <span class="font-bold text-lg text-black">Printful</span>
+                            <!-- Simple SVG for Printful logo -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" class="text-black">
+                                <path d="M12 2L2 22h20L12 2z"/>
+                            </svg>
+                        </div>
+                    </footer>
+                </div>
+            </aside>
+
+        </main>
+    </div>
+
+    <!-- JavaScript for interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get references to DOM elements
+            const promptForm = document.getElementById('prompt-form');
+            const promptInput = document.getElementById('prompt-input');
+            const productGrid = document.getElementById('product-grid');
+            const storefrontLinks = document.getElementById('storefront-links');
+            const messageArea = document.getElementById('message-area');
+
+            // --- Icon SVGs (to avoid external dependencies) ---
+            const icons = {
+                shirt: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-gray-600"><path d="M20.38 3.46 16 2a4 4 0 0 0-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 1 .84h16.28a1 1 0 0 0 1-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path><path d="M6 10v11a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10"></path><path d="M6 12a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4"></path></svg>`,
+                mug: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-gray-600"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" x2="6" y1="2" y2="4"></line><line x1="10" x2="10" y1="2" y2="4"></line><line x1="14" x2="14" y1="2" y2="4"></line></svg>`,
+                bag: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-gray-600"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" x2="21" y1="6" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`,
+                phone: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-gray-600"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" x2="12" y1="18" y2="18"></line></svg>`
+            };
+            
+            // --- Mock Data (to simulate API response) ---
+            const mockApiDatabase = [
+                // Initial data from the screenshot
+                {
+                    id: 1,
+                    name: 'Cyber Dragon Tee',
+                    price: '29.99',
+                    // Using placeholder images that match the mockup
+                    imageUrl: 'https://placehold.co/400x400/000000/FFFFFF?text=Cyber+Dragon+Tee',
+                    printfulUrl: '#',
+                    storefrontName: 'Cyber Dragon Collection',
+                    icon: 'shirt'
+                },
+                {
+                    id: 2,
+                    name: 'World\'s Best AI Mug',
+                    price: '18.50',
+                    imageUrl: "https://placehold.co/400x400/FFFFFF/333333?text=World's+Best+AI+Prompt+Engineer",
+                    printfulUrl: '#',
+                    storefrontName: 'AI Pro Gear',
+                    icon: 'mug'
+                },
+                {
+                    id: 3,
+                    name: 'Ocean Vibes Tote',
+                    price: '22.00',
+                    imageUrl: 'https://placehold.co/400x400/000000/FFFFFF?text=Ocean+Vibes+Tote',
+                    printfulUrl: '#',
+                    storefrontName: 'Coastal Creations',
+                    icon: 'bag'
+                },
+                // Additional data for the "Generate" function
+                 {
+                    id: 4,
+                    name: 'Cosmic Coder Hoodie',
+                    price: '45.00',
+                    imageUrl: 'https://placehold.co/400x400/2d3748/FFFFFF?text=Cosmic+Coder',
+                    printfulUrl: '#',
+                    storefrontName: 'Dev Life Collection',
+                    icon: 'shirt'
+                },
+                {
+                    id: 5,
+                    name: 'Pixel Art Phone Case',
+                    price: '16.50',
+                    imageUrl: 'https://placehold.co/400x400/4a5568/FFFFFF?text=Pixel+Art',
+                    printfulUrl: '#',
+                    storefrontName: 'Retro Tech',
+                    icon: 'phone'
+                },
+                {
+                    id: 6,
+                    name: 'Abstract Landscape Mat',
+                    price: '24.75',
+                    imageUrl: 'https://placehold.co/400x400/718096/FFFFFF?text=Abstract+Landscape',
+                    printfulUrl: '#',
+                    storefrontName: 'Home Office',
+                    icon: 'mug' // Re-using icon
+                }
+            ];
+
+            // --- Form Submission Handler ---
+            promptForm.addEventListener('submit', (e) => {
+                e.preventDefault(); // Prevent page reload
+                const promptText = promptInput.value.trim();
+
+                if (!promptText) {
+                    showMessage('Please enter a product idea!', 'error');
+                    return;
+                }
+
+                // --- Simulate API Call ---
+                showMessage('Generating AI designs... this might take a moment.', 'loading');
+                const generateButton = promptForm.querySelector('button[type="submit"]');
+                generateButton.disabled = true;
+                generateButton.classList.add('opacity-50');
+
+                // Clear previous results
+                productGrid.innerHTML = '';
+                storefrontLinks.innerHTML = '';
+                
+                setTimeout(() => {
+                    // In a real app, this is where you'd fetch from your API
+                    // Here, we just pick a few random items from our mock DB
+                    const generatedData = mockApiDatabase.sort(() => 0.5 - Math.random()).slice(0, 3);
+                    
+                    // Populate new data
+                    generatedData.forEach(product => {
+                        addProductToGrid(product);
+                        addLinkToSidebar(product);
+                    });
+
+                    showMessage(`Successfully generated ${generatedData.length} designs for "${promptText}"!`, 'success');
+                    promptInput.value = ''; // Clear input
+                    generateButton.disabled = false;
+                    generateButton.classList.remove('opacity-50');
+
+                }, 2500); // Simulate a 2.5-second network delay
+            });
+
+            // --- Helper Functions ---
+
+            /**
+             * Displays a message to the user (e.g., loading, error, success)
+             * @param {string} message - The text to display
+             * @param {'info' | 'loading' | 'success' | 'error'} type - The message type
+             */
+            function showMessage(message, type = 'info') {
+                messageArea.textContent = message;
+                messageArea.className = 'text-center mt-4 h-5'; // Reset classes
+                
+                switch (type) {
+                    case 'error':
+                        messageArea.classList.add('text-red-600');
+                        break;
+                    case 'success':
+                        messageArea.classList.add('text-green-600');
+                        break;
+                    case 'loading':
+                        messageArea.classList.add('text-blue-600');
+                        break;
+                    default:
+                        messageArea.classList.add('text-gray-600');
+                        break;
+                }
+            }
+
+            /**
+             * Creates and appends a product card to the grid
+             * @param {object} product - The product data object
+             */
+            function addProductToGrid(product) {
+                const card = document.createElement('div');
+                card.className = 'border border-gray-300 rounded-lg p-4 flex flex-col shadow-sm animate-fade-in';
+                
+                card.innerHTML = `
+                    <img 
+                        src="${product.imageUrl}" 
+                        alt="${product.name}" 
+                        class="w-full h-auto rounded-md mb-4 aspect-square object-cover bg-gray-100" 
+                        onerror="this.src='https://placehold.co/400x400/CCCCCC/333333?text=Image+Error'"
+                    >
+                    <h3 class="text-lg font-semibold mb-2">${product.name}</h3>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-xl font-bold text-gray-800">$${product.price}</span>
+                    </div>
+                    <a href="${product.printfulUrl}" target="_blank" rel="noopener noreferrer" class="btn-printful mt-3 block">
+                        View on Printful
+                    </a>
+                `;
+                productGrid.appendChild(card);
+            }
+
+            /**
+             * Creates and appends a storefront link to the sidebar
+             * @param {object} product - The product data object
+             */
+            function addLinkToSidebar(product) {
+                const link = document.createElement('a');
+                link.href = product.printfulUrl;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'flex items-center gap-4 p-4 rounded-lg hover:bg-gray-100 transition-colors animate-fade-in';
+                
+                // Get the correct icon, default to 'shirt' if not found
+                const iconSvg = icons[product.icon] || icons['shirt'];
+
+                link.innerHTML = `
+                    ${iconSvg}
+                    <div>
+                        <span class="font-medium text-gray-800">Printful Store:</span>
+                        <span class="block text-gray-600">${product.storefrontName}</span>
+                    </div>
+                `;
+                storefrontLinks.appendChild(link);
+            }
+
+            // --- Initial Page Load ---
+            // Load the 3 products from the screenshot by default
+            const initialProducts = mockApiDatabase.slice(0, 3);
+            initialProducts.forEach(product => {
+                addProductToGrid(product);
+                addLinkToSidebar(product);
+            });
+
+        });
+    </script>
+</body>
+</html>
